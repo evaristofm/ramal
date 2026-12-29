@@ -1,18 +1,24 @@
 from app.domain import InboundMessage
-from app.ports import MessageSender, Responder
+from app.ports import MessageSender, Responder, ProcessedMessages
+from app.adapters.fake import InMemoryProcessedMessages
 
 
 
 class HandleInboundMessage:
-    def __init__(self, sender: MessageSender, responder: Responder):
+    def __init__(
+            self, 
+            sender: MessageSender, 
+            responder: Responder,
+            processed: ProcessedMessages):
         self.sender = sender
         self.responder = responder
-        self.list_of_id_messages = []
+        self.processed = processed
 
     def execute(self, message: InboundMessage) -> None:
-        if message.id in self.list_of_id_messages:
+        if not self.processed.register(message):
+            print(f"Message {message.id} from {message.sender} already processed.")
             return
-        self.list_of_id_messages.append(message.id)
         answer = self.responder.reply(message)
         self.sender.send(to=message.sender, text=answer)
-        
+
+

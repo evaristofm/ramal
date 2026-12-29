@@ -13,3 +13,9 @@ class Responder(Protocol):
     def reply(self, message: InboundMessage) -> str:
         """Reply to an inbound message."""
         ...
+
+
+class ProcessedMessages(Protocol):
+    def register(self, message: InboundMessage) -> bool:
+        """True se a mensagem é nova; False se já foi registrada."""
+        ...

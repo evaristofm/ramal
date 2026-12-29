@@ -1,14 +1,13 @@
 from fastapi import FastAPI
-from pydantic import BaseModel
 
-from app.adapters.fake import FakeSender, EchoResponder
+from app.adapters.fake import FakeSender, EchoResponder, InMemoryProcessedMessages
 from app.domain import InboundMessage
 from app.schemas import FakeWebhook
 from app.use_cases import HandleInboundMessage
 
 
 app = FastAPI(title="Ramal")
-handler = HandleInboundMessage(sender=FakeSender(), responder=EchoResponder())
+handler = HandleInboundMessage(sender=FakeSender(), responder=EchoResponder(), processed=InMemoryProcessedMessages())
 
 
 @app.post("/webhooks/fake")
