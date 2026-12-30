@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from psycopg_pool import ConnectionPool
 
 from app.adapters.fake import FakeSender, EchoResponder
-from app.adapters.postgres import PostgresProcessedMessages
+from app.adapters.postgres import PostgresConversationHistory, PostgresProcessedMessages
 from app.domain import InboundMessage
 from app.schemas import FakeWebhook
 from app.use_cases import HandleInboundMessage
@@ -30,8 +30,8 @@ app = FastAPI(title="Ramal", lifespan=lifespan)
 handler = HandleInboundMessage(
     sender=FakeSender(), 
     responder=EchoResponder(), 
-    processed=PostgresProcessedMessages(pool
-    ))
+    processed=PostgresProcessedMessages(pool),
+    history=PostgresConversationHistory(pool))
 
 
 @app.post("/webhooks/fake")
