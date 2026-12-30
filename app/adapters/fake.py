@@ -1,3 +1,6 @@
+from datetime import date
+
+from app.scheduling import Appointment
 from app.domain import ChatMessage, InboundMessage
 
 
@@ -40,3 +43,11 @@ class InMemoryConversationHistory:
     def recent(self, channel: str, contact: str, limit: int = 20) -> list[ChatMessage]:
         key = (channel, contact)
         return self.conversations.get(key, [])[-limit:]
+
+
+class InMemoryCalendar:
+    def __init__(self, appointments: list[Appointment]) -> None:
+        self.appointments = appointments
+
+    def booked_on(self, day: date) -> list[Appointment]:
+        return [appointment for appointment in self.appointments if appointment.start.date() == day]

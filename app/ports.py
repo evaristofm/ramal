@@ -1,6 +1,8 @@
+from datetime import date
 from typing import Protocol
 
 from app.domain import ChatMessage, InboundMessage
+from app.scheduling import Appointment
 
 
 class MessageSender(Protocol):
@@ -29,4 +31,5 @@ class ConversationHistory(Protocol):
         """Retrieve recent messages from the conversation history."""
         ...
 
-    
+class Calendar(Protocol):
+    def booked_on(self, day: date) -> list[Appointment]: ...
