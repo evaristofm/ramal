@@ -1,6 +1,9 @@
 from fastapi import FastAPI
+from contextlib import asynccontextmanager
 
-from app.adapters.fake import FakeSender, EchoResponder, InMemoryProcessedMessages
+from psycopg_pool import ConnectionPool
+
+from app.adapters.fake import FakeSender, EchoResponder
 from app.adapters.postgres import PostgresProcessedMessages
 from app.domain import InboundMessage
 from app.schemas import FakeWebhook
@@ -9,14 +12,25 @@ from app.use_cases import HandleInboundMessage
 from app.config import settings
 
 
+pool: ConnectionPool = ConnectionPool(
+    settings.database_url, 
+    min_size=1, 
+    max_size=10,
+    open=False
+)
 
-app = FastAPI(title="Ramal")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    pool.open()
+    yield
+    pool.close()
+
+app = FastAPI(title="Ramal", lifespan=lifespan)
 
 handler = HandleInboundMessage(
     sender=FakeSender(), 
     responder=EchoResponder(), 
-    processed=PostgresProcessedMessages(
-        database_url=settings.database_url
+    processed=PostgresProcessedMessages(pool
     ))
 
 

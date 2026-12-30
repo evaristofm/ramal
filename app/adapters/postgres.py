@@ -1,14 +1,14 @@
-import psycopg
+from psycopg_pool import ConnectionPool
 
 from app.domain import InboundMessage
 
 
 class PostgresProcessedMessages:
-    def __init__(self, database_url: str) -> None:
-        self.database_url = database_url
+    def __init__(self, pool: ConnectionPool) -> None:
+        self.pool = pool
 
     def register(self, message: InboundMessage) -> bool:
-        with psycopg.connect(self.database_url) as conn:
+        with self.pool.connection() as conn:
             cursor = conn.execute(
                 """
                 INSERT INTO processed_messages (channel, message_id)
