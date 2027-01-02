@@ -16,7 +16,7 @@ class Appointment:
 
 
 def free_slots(
-    day: date, duration: timedelta, booked: list[Appointment]
+    day: date, duration: timedelta, booked: list[Appointment], now: datetime
 ) -> list[datetime]:
     if day.weekday() in CLOSED_WEEKDAYS:
         return []
@@ -28,7 +28,7 @@ def free_slots(
 
     while start + duration <= closing:
         end = start + duration
-        if not any(start < appointment.end and appointment.start < end for appointment in booked):
+        if start > now and not any(start < appointment.end and appointment.start < end for appointment in booked):
             slots.append(start)
         start += STEP
 

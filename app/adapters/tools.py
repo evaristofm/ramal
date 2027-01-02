@@ -1,10 +1,10 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Literal
 
 from langchain.tools import tool
 
 from app.ports import Calendar
-from app.scheduling import free_slots
+from app.scheduling import TZ, free_slots
 
 Service = Literal["corte social", "degradê", "corte na tesoura", "barba", "corte + barba"]
 
@@ -25,7 +25,7 @@ def build_tools(calendar: Calendar) -> list:
         Use sempre que o cliente perguntar por disponibilidade.
         """
         print(f"[tool] consultar_horarios dia={dia} servico={servico}")
-        slots = free_slots(dia, DURATIONS[servico], calendar.booked_on(dia))
+        slots = free_slots(dia, DURATIONS[servico], calendar.booked_on(dia), datetime.now(TZ))
         if not slots:
             return f"Nenhum horário livre em {dia:%d/%m/%Y}."
         return f"Livres em {dia:%d/%m/%Y}: " + ", ".join(f"{s:%H:%M}" for s in slots)
